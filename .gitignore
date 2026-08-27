@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.log
+dist/
+build/
+
+# Prisma
+prisma/generated/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
