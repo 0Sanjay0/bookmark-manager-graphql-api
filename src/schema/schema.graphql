@@ -1,0 +1,74 @@
+scalar DateTime
+
+type Folder {
+  id: ID!
+  name: String!
+  createdAt: DateTime!
+  bookmarks: [Bookmark!]!
+}
+
+type Bookmark {
+  id: ID!
+  title: String!
+  url: String!
+  tags: [String!]!
+  folderId: ID!
+  folder: Folder!
+  createdAt: DateTime!
+}
+
+"""
+A page of bookmarks. If nextCursor is non-null, pass it as the `cursor`
+argument on the next `bookmarks` query to fetch the following page.
+"""
+type BookmarkPage {
+  items: [Bookmark!]!
+  nextCursor: ID
+}
+
+type Query {
+  """All folders, most recently created first."""
+  folders: [Folder!]!
+
+  """A single folder, including its nested bookmarks."""
+  folder(id: ID!): Folder
+
+  """
+  Bookmarks with optional filtering and cursor-based pagination.
+  - folderId: restrict to bookmarks in a given folder
+  - search: case-insensitive substring match against the bookmark title
+  - take: page size (default 10, max 100)
+  - cursor: the `nextCursor` returned by a previous page
+  """
+  bookmarks(folderId: ID, search: String, take: Int, cursor: ID): BookmarkPage!
+}
+
+input CreateFolderInput {
+  name: String!
+}
+
+input CreateBookmarkInput {
+  title: String!
+  url: String!
+  tags: [String!]
+  folderId: ID!
+}
+
+input UpdateBookmarkInput {
+  title: String
+  url: String
+  tags: [String!]
+}
+
+type Mutation {
+  createFolder(input: CreateFolderInput!): Folder!
+
+  createBookmark(input: CreateBookmarkInput!): Bookmark!
+
+  updateBookmark(id: ID!, input: UpdateBookmarkInput!): Bookmark!
+
+  deleteBookmark(id: ID!): Bookmark!
+
+  """Moves an existing bookmark into another folder."""
+  moveBookmark(id: ID!, folderId: ID!): Bookmark!
+}
